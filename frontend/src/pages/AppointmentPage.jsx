@@ -27,8 +27,8 @@ function AppointmentPage() {
     <Layout>
       <PageHero
         eyebrow="Appointments"
-        title="Book manually or with our AI Assistant"
-        text="Choose the appointment method that works best for you."
+        title="Schedule your appointment"
+        text="Choose a secure guided booking assistant or complete the hospital form yourself."
       />
       <section className="section appointment-page">
         <div className="container">

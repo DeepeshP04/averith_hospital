@@ -13,7 +13,6 @@ function Footer() {
             <span><strong>Averith</strong><small>MULTI-SPECIALITY HOSPITAL</small></span>
           </Link>
           <p>Compassionate, comprehensive healthcare supported by experienced specialists and modern medical technology.</p>
-          <small className="placeholder-note">Hospital information shown is placeholder content.</small>
         </div>
         <div>
           <h3>Quick Links</h3>
@@ -35,7 +34,6 @@ function Footer() {
       </div>
       <div className="container footer-bottom">
         <span>© {new Date().getFullYear()} Averith Hospital. All rights reserved.</span>
-        <div className="socials"><a href="#" aria-label="Facebook">F</a><a href="#" aria-label="Instagram">I</a><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="YouTube">YT</a></div>
         <div><Link to="/privacy">Privacy Policy</Link><Link to="/terms">Terms & Conditions</Link></div>
       </div>
     </footer>

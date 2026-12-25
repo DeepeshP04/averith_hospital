@@ -22,22 +22,25 @@ function Home() {
         <div className="container hero-grid">
           <div className="hero-copy">
             <span className="hero-kicker"><span></span> Trusted healthcare in Agra</span>
-            <h1>Your Health,<br /><em>Our Priority.</em></h1>
-            <p>Experience compassionate, specialist-led care supported by modern technology and a team committed to every patient.</p>
+            <h1>Compassionate Care.<br /><em>Advanced Medicine.</em></h1>
+            <p>Delivering trusted healthcare through experienced specialists, modern facilities, and patient-first treatment.</p>
             <div className="hero-actions">
               <Link className="btn btn-primary" to="/appointment">Book an Appointment <CalendarDays size={17} /></Link>
               <Link className="btn btn-secondary" to="/specialities">Explore Our Specialities</Link>
-            </div>
-            <div className="trust-row">
-              <div><strong>25+</strong><span>Experienced Doctors</span></div>
-              <div><strong>12+</strong><span>Medical Departments</span></div>
-              <div><strong>24/7</strong><span>Emergency Support</span></div>
             </div>
           </div>
           <div className="hero-visual">
             <img src="https://images.unsplash.com/photo-1538108149393-fbbd81895907?auto=format&fit=crop&w=1100&q=88" alt="Modern Averith Hospital interior" />
             <div className="hero-badge"><ShieldCheck size={23} /><div><strong>Quality Care</strong><span>Patient-first approach</span></div></div>
           </div>
+        </div>
+      </section>
+      <section className="hospital-info-strip" aria-label="Hospital information">
+        <div className="container hospital-info-grid">
+          <div><Stethoscope /><span><strong>Specialist care</strong><small>Multiple departments</small></span></div>
+          <div><Users /><span><strong>Medical professionals</strong><small>Experienced care teams</small></span></div>
+          <div><CalendarDays /><span><strong>Appointment assistance</strong><small>Request a convenient visit</small></span></div>
+          <div><Ambulance /><span><strong>Emergency support</strong><small>24/7 assistance</small></span></div>
         </div>
       </section>
 
@@ -55,8 +58,8 @@ function Home() {
             </div>
             <Link className="text-link" to="/about">Learn more about Averith <ArrowRight size={16} /></Link>
             <div className="stats-grid">
-              <div><strong>25+</strong><span>Doctors</span></div><div><strong>12</strong><span>Departments</span></div>
-              <div><strong>100+</strong><span>Hospital Beds</span></div><div><strong>50K+</strong><span>Patients Served</span></div>
+              <div><strong>Specialist-led</strong><span>Care teams</span></div><div><strong>12</strong><span>Departments</span></div>
+              <div><strong>Appointment</strong><span>Assistance</span></div><div><strong>Patient-first</strong><span>Approach</span></div>
             </div>
           </div>
         </div>

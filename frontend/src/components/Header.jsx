@@ -5,13 +5,24 @@ import { phone, emergency, email } from '../data/siteData';
 
 function Header() {
   const [open, setOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const location = useLocation();
-  useEffect(() => setOpen(false), [location.pathname, location.hash]);
+  useEffect(() => {
+    setOpen(false);
+    setMoreOpen(false);
+  }, [location.pathname, location.hash]);
 
-  const nav = [
-    ['Home', '/'], ['About Us', '/about'], ['Specialities', '/specialities'],
-    ['Doctors', '/doctors'], ['Facilities', '/facilities'], ['Treatments', '/treatments'],
-    ['Patient Information', '/patient-info'], ['Contact Us', '/contact']
+  const primaryNav = [
+    ['Home', '/'],
+    ['Specialities', '/specialities'],
+    ['Doctors', '/doctors'],
+    ['About Us', '/about'],
+    ['Facilities', '/facilities'],
+    ['Contact Us', '/contact']
+  ];
+  const moreNav = [
+    ['Treatments', '/treatments'],
+    ['Patient Information', '/patient-info']
   ];
 
   return (
@@ -34,9 +45,19 @@ function Header() {
             <span><strong>Averith</strong><small>MULTI-SPECIALITY HOSPITAL</small></span>
           </Link>
           <nav className={open ? 'nav-links open' : 'nav-links'} aria-label="Primary navigation">
-            {nav.map(([label, path]) => (
+            {primaryNav.map(([label, path]) => (
               <NavLink key={path} to={path} className={({ isActive }) => isActive ? 'active' : ''}>{label}</NavLink>
             ))}
+            <div className={`nav-more ${moreOpen ? 'open' : ''}`}>
+              <button type="button" onClick={() => setMoreOpen((current) => !current)} aria-expanded={moreOpen}>
+                More <ChevronDown size={15} />
+              </button>
+              <div className="nav-more-menu">
+                {moreNav.map(([label, path]) => (
+                  <NavLink key={path} to={path} className={({ isActive }) => isActive ? 'active' : ''}>{label}</NavLink>
+                ))}
+              </div>
+            </div>
             <Link className="btn btn-primary mobile-book" to="/appointment" onClick={() => setOpen(false)}>Book an Appointment</Link>
           </nav>
           <Link className="btn btn-primary nav-book" to="/appointment">Book an Appointment</Link>
