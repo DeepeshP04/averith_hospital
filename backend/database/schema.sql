@@ -129,3 +129,17 @@ CREATE TABLE IF NOT EXISTS appointment_status_history (
   CONSTRAINT fk_status_history_appointment FOREIGN KEY (appointment_id) REFERENCES appointments(id) ON DELETE CASCADE,
   CONSTRAINT fk_status_history_user FOREIGN KEY (changed_by) REFERENCES users(id) ON DELETE SET NULL
 );
+
+CREATE TABLE IF NOT EXISTS agent_conversations (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  session_uuid CHAR(36) NOT NULL,
+  state VARCHAR(32) NOT NULL DEFAULT 'idle',
+  context_json JSON NULL,
+  messages_json JSON NULL,
+  expires_at TIMESTAMP NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_agent_conversations_session (session_uuid),
+  KEY idx_agent_conversations_expiry (expires_at)
+);

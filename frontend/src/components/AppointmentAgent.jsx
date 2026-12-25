@@ -4,8 +4,8 @@ import { api } from '../api';
 
 const initialMessage = {
   role: 'agent',
-  text: 'Hello! I can help you find a doctor or book an appointment. What would you like to do?',
-  options: ['Book an appointment', 'Find a doctor']
+  text: 'Hello! I can help with appointments, cancellations, doctors, and hospital information. What would you like to do?',
+  options: ['Book an appointment', 'Cancel appointment', 'Find a doctor']
 };
 
 export default function AppointmentAgent() {
