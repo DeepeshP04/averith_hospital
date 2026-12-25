@@ -1,12 +1,41 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation, useParams } from 'react-router-dom';
-import { Activity, Ambulance, ArrowRight, Award, Baby, Bone, Building2, CalendarDays, ChevronDown, ChevronRight, CircleCheck, Clock3, Cross, Dna, Ear, HeartPulse, Mail, MapPin, Menu, Microscope, Phone, ShieldCheck, Stethoscope, Syringe, TestTube2, Users, X } from 'lucide-react';
+import { Link, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
-import { doctors } from '../data/siteData';
+import { api } from '../api';
 
-function DoctorProfile() {
-  const { id }=useParams(); const d=doctors.find(x=>x.id===id)||doctors[0];
-  return <Layout><section className="section"><div className="container profile-grid"><img src={d.image} alt={d.name}/><div><span className="doctor-speciality">{d.speciality}</span><h1>{d.name}</h1><h3>{d.qualification}</h3><p>{d.experience}</p><div className="timing"><Clock3 size={16}/>{d.timing}</div><p>Dr. {d.name.replace('Dr. ','')} provides evidence-based, patient-focused care with an emphasis on clear diagnosis and shared treatment decisions.</p><Link className="btn btn-primary" to="/appointment">Book Appointment <CalendarDays size={17}/></Link></div></div></section></Layout>;
+export default function DoctorProfile() {
+  const { id } = useParams();
+  const [doctor, setDoctor] = useState(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api(`/doctors/${id}`)
+      .then((body) => setDoctor(body.data))
+      .catch((requestError) => setError(requestError.message));
+  }, [id]);
+
+  if (error) return <Layout><section className="section"><div className="container"><div className="form-error">{error}</div></div></section></Layout>;
+  if (!doctor) return <Layout><section className="section"><div className="container">Loading profile...</div></section></Layout>;
+
+  return (
+    <Layout>
+      <section className="section">
+        <div className="container profile-grid">
+          {doctor.profile_image
+            ? <img src={doctor.profile_image} alt={doctor.name} />
+            : <div className="profile-placeholder">{doctor.name.charAt(0)}</div>}
+          <div>
+            <span className="doctor-speciality">{doctor.specialization || 'Specialist'}</span>
+            <h1>{doctor.name}</h1>
+            <h3>{doctor.qualification}</h3>
+            <p>{doctor.experience}</p>
+            <p>{doctor.bio || 'This doctor provides evidence-based, patient-focused care.'}</p>
+            <p><strong>Department:</strong> {doctor.department || 'General'}</p>
+            <p><strong>Consultation fee:</strong> ₹{Number(doctor.consultation_fee || 0)}</p>
+            <Link className="btn btn-primary" to={`/appointment?doctor=${doctor.id}`}>Book Appointment</Link>
+          </div>
+        </div>
+      </section>
+    </Layout>
+  );
 }
-
-export default DoctorProfile;

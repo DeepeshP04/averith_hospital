@@ -1,78 +1,96 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation, useParams } from 'react-router-dom';
-import { Activity, Ambulance, ArrowRight, Award, Baby, Bone, Building2, CalendarDays, ChevronDown, ChevronRight, CircleCheck, Clock3, Cross, Dna, Ear, HeartPulse, Mail, MapPin, Menu, Microscope, Phone, ShieldCheck, Stethoscope, Syringe, TestTube2, Users, X } from 'lucide-react';
-import { doctors, specialities } from '../data/siteData';
+import { ArrowRight, CircleCheck } from 'lucide-react';
+import { api } from '../api';
 
-function AppointmentForm({ compact = false }) {
+export default function AppointmentForm({ compact = false, initialDoctorId = '' }) {
+  const [doctors, setDoctors] = useState([]);
+  const [doctorId, setDoctorId] = useState(initialDoctorId);
+  const [date, setDate] = useState('');
+  const [slots, setSlots] = useState([]);
   const [status, setStatus] = useState('');
-  const [doctor, setDoctor] = useState('');
+  const [error, setError] = useState('');
+  const [confirmation, setConfirmation] = useState(null);
 
-  const submit = (event) => {
+  useEffect(() => {
+    api('/doctors')
+      .then((body) => setDoctors(body.data))
+      .catch((requestError) => setError(requestError.message));
+  }, []);
+
+  useEffect(() => {
+    setSlots([]);
+    if (!doctorId || !date) return;
+    api(`/appointments/slots?doctorId=${doctorId}&date=${date}`)
+      .then((body) => setSlots(body.data))
+      .catch((requestError) => setError(requestError.message));
+  }, [doctorId, date]);
+
+  const submit = async (event) => {
     event.preventDefault();
-    const form = event.currentTarget;
-    if (!form.checkValidity()) {
-      form.reportValidity();
+    if (!event.currentTarget.checkValidity()) {
+      event.currentTarget.reportValidity();
       return;
     }
     setStatus('loading');
-
+    setError('');
+    const form = event.currentTarget;
     const data = new FormData(form);
-    const selectedDoctor = doctors.find((item) => item.id === data.get('doctor'));
-    const message = [
-      'Hello Averith Hospital,',
-      '',
-      'I would like to request an appointment.',
-      '',
-      `Patient Name: ${data.get('name')}`,
-      `Mobile Number: ${data.get('phone')}`,
-      `Department: ${data.get('department')}`,
-      `Preferred Date: ${data.get('date')}`,
-      `Preferred Time: ${data.get('time')}`,
-      `Medical Concern: ${data.get('message')}`,
-      selectedDoctor ? `Preferred Doctor: ${selectedDoctor.name}` : 'Preferred Doctor: Any available doctor',
-      data.get('email') ? `Email: ${data.get('email')}` : ''
-    ].filter(Boolean).join('\n');
-
-    window.open(
-      `https://wa.me/919876543210?text=${encodeURIComponent(message)}`,
-      '_blank',
-      'noopener,noreferrer'
-    );
-    setStatus('success');
-    form.reset();
-    setDoctor('');
+    try {
+      const body = await api('/appointments', {
+        method: 'POST',
+        body: JSON.stringify({
+          doctor_id: Number(data.get('doctor')),
+          date: data.get('date'),
+          time: data.get('time'),
+          name: data.get('name'),
+          email: data.get('email'),
+          phone: data.get('phone'),
+          age: data.get('age') ? Number(data.get('age')) : null,
+          gender: data.get('gender'),
+          reason: data.get('message')
+        })
+      });
+      setConfirmation(body.data);
+      setStatus('success');
+      form.reset();
+      setDoctorId('');
+      setDate('');
+      setSlots([]);
+    } catch (requestError) {
+      setStatus('');
+      setError(requestError.message);
+    }
   };
 
   return (
     <form className={compact ? 'appointment-form compact' : 'appointment-form'} onSubmit={submit}>
+      {error && <div className="form-error" role="alert">{error}</div>}
       <div className="form-grid">
-        <label>Patient Name<input name="name" type="text" placeholder="Enter full name" required /></label>
-        <label>Mobile Number<input name="phone" type="tel" placeholder="+91 00000 00000" pattern="[0-9+\-\s]{10,15}" required /></label>
-        <label>Email Address <small>(Optional)</small><input name="email" type="email" placeholder="name@email.com" /></label>
-        <label>Select Department<select name="department" required defaultValue="" onChange={(event) => setDoctor(event.target.value ? doctors.find((item) => item.speciality === event.target.value)?.id || '' : '')}>
-          <option value="" disabled>Choose department</option>
-          {specialities.map((item) => <option key={item.name} value={item.name}>{item.name}</option>)}
+        <label>Patient Name<input name="name" type="text" required /></label>
+        <label>Mobile Number<input name="phone" type="tel" pattern="[0-9+\-\s]{10,15}" required /></label>
+        <label>Email Address<input name="email" type="email" required /></label>
+        <label>Age<input name="age" type="number" min="1" max="120" /></label>
+        <label>Gender<select name="gender" defaultValue=""><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option></select></label>
+        <label>Select Doctor<select name="doctor" value={doctorId} onChange={(event) => setDoctorId(event.target.value)} required>
+          <option value="" disabled>Choose doctor</option>
+          {doctors.map((doctor) => <option key={doctor.id} value={doctor.id}>{doctor.name} — {doctor.specialization}</option>)}
         </select></label>
-        <label>Select Doctor <small>(Optional)</small><select name="doctor" value={doctor} onChange={(event) => setDoctor(event.target.value)}>
-          <option value="">Any available doctor</option>
-          {doctors.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+        <label>Preferred Date<input name="date" type="date" min={new Date().toISOString().split('T')[0]} value={date} onChange={(event) => setDate(event.target.value)} required /></label>
+        <label>Available Time<select name="time" required defaultValue="" disabled={!slots.length}>
+          <option value="" disabled>{slots.length ? 'Select time' : 'Choose doctor and date first'}</option>
+          {slots.map((slot) => <option key={slot} value={slot}>{slot}</option>)}
         </select></label>
-        <label>Preferred Date<input name="date" type="date" min={new Date().toISOString().split('T')[0]} required /></label>
-        <label>Preferred Time<select name="time" required defaultValue="">
-          <option value="" disabled>Select time</option><option>Morning</option><option>Afternoon</option><option>Evening</option>
-        </select></label>
-        <label className="full">Medical Concern<textarea name="message" rows="4" placeholder="Briefly describe symptoms or concern" required></textarea></label>
+        <label className="full">Reason for Consultation<textarea name="message" rows="4" required></textarea></label>
       </div>
       <button className="btn btn-primary" type="submit" disabled={status === 'loading'}>
-        {status === 'loading' ? 'Opening WhatsApp...' : 'Send Appointment Request'} <ArrowRight size={17} />
+        {status === 'loading' ? 'Booking...' : 'Book Appointment'} <ArrowRight size={17} />
       </button>
-      {status === 'success' && (
+      {confirmation && (
         <div className="form-success" role="status">
-          <CircleCheck size={18} /> Your request is ready in WhatsApp. Send it to complete your request.
+          <CircleCheck size={18} />
+          Appointment booked. ID: {confirmation.appointment_uuid} — Status: Pending
         </div>
       )}
     </form>
   );
 }
-
-export default AppointmentForm;

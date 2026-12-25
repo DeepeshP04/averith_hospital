@@ -1,15 +1,67 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation, useParams } from 'react-router-dom';
-import { Activity, Ambulance, ArrowRight, Award, Baby, Bone, Building2, CalendarDays, ChevronDown, ChevronRight, CircleCheck, Clock3, Cross, Dna, Ear, HeartPulse, Mail, MapPin, Menu, Microscope, Phone, ShieldCheck, Stethoscope, Syringe, TestTube2, Users, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Layout from '../components/Layout';
 import PageHero from '../components/PageHero';
-import { doctors } from '../data/siteData';
+import { api } from '../api';
 
-function DoctorsPage() {
-  const [filter,setFilter] = useState('All');
-  const filters=['All',...new Set(doctors.map(d => d.speciality))];
-  const shown=filter==='All'?doctors:doctors.filter(d=>d.speciality===filter);
-  return <Layout><PageHero eyebrow="Our Doctors" title="Meet our medical team." text="Experienced specialists committed to clear communication and compassionate care." /><section className="section"><div className="container"><div className="filter-row">{filters.map(f=><button className={filter===f?'active':''} onClick={()=>setFilter(f)} key={f}>{f}</button>)}</div><div className="doctor-grid">{shown.map(d=><article className="doctor-card" key={d.id}><Link to={`/doctors/${d.id}`}><img src={d.image} alt={`${d.name}, ${d.speciality}`} /></Link><div className="doctor-info"><span className="doctor-speciality">{d.speciality}</span><h3>{d.name}</h3><p>{d.qualification}</p><small>{d.experience}</small><div className="timing"><Clock3 size={15}/>{d.timing}</div><div className="doctor-actions"><Link to={`/doctors/${d.id}`}>View Profile</Link><Link className="btn btn-small" to="/appointment">Book Now</Link></div></div></article>)}</div></div></section></Layout>;
+export default function DoctorsPage() {
+  const [doctors, setDoctors] = useState([]);
+  const [filter, setFilter] = useState('All');
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    api('/doctors')
+      .then((body) => setDoctors(body.data))
+      .catch((requestError) => setError(requestError.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filters = ['All', ...new Set(doctors.map((doctor) => doctor.specialization).filter(Boolean))];
+  const shown = filter === 'All' ? doctors : doctors.filter((doctor) => doctor.specialization === filter);
+
+  return (
+    <Layout>
+      <PageHero eyebrow="Our Doctors" title="Meet our medical team." text="Experienced specialists committed to clear communication and compassionate care." />
+      <section className="section">
+        <div className="container">
+          {loading && <p>Loading doctors...</p>}
+          {error && <div className="form-error" role="alert">{error}</div>}
+          {!loading && !error && (
+            <>
+              <div className="filter-row">
+                {filters.map((item) => (
+                  <button className={filter === item ? 'active' : ''} onClick={() => setFilter(item)} key={item}>{item}</button>
+                ))}
+              </div>
+              {shown.length ? (
+                <div className="doctor-grid">
+                  {shown.map((doctor) => (
+                    <article className="doctor-card" key={doctor.id}>
+                      <Link to={`/doctors/${doctor.id}`}>
+                        {doctor.profile_image
+                          ? <img src={doctor.profile_image} alt={doctor.name} />
+                          : <div className="doctor-placeholder">{doctor.name.charAt(0)}</div>}
+                      </Link>
+                      <div className="doctor-info">
+                        <span className="doctor-speciality">{doctor.specialization || 'Specialist'}</span>
+                        <h3>{doctor.name}</h3>
+                        <p>{doctor.qualification || 'Hospital specialist'}</p>
+                        <small>{doctor.experience || 'Experience details available on request'}</small>
+                        <div className="timing">Consultation fee: ₹{Number(doctor.consultation_fee || 0)}</div>
+                        <div className="doctor-actions">
+                          <Link to={`/doctors/${doctor.id}`}>View Profile</Link>
+                          <Link className="btn btn-small" to={`/appointment?doctor=${doctor.id}`}>Book Now</Link>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : <div className="empty-state">No doctors are currently available.</div>}
+            </>
+          )}
+        </div>
+      </section>
+    </Layout>
+  );
 }
-
-export default DoctorsPage;

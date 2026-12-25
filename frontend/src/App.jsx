@@ -5,6 +5,10 @@ import DoctorsPage from './pages/DoctorsPage';
 import DoctorProfile from './pages/DoctorProfile';
 import AppointmentPage from './pages/AppointmentPage';
 import ContactPage from './pages/ContactPage';
+import LoginPage from './pages/LoginPage';
+import AdminDashboard from './pages/AdminDashboard';
+import DoctorDashboard from './pages/DoctorDashboard';
+import ProtectedRoute from './components/ProtectedRoute';
 
 export default function App() {
   return (
@@ -22,6 +26,9 @@ export default function App() {
       <Route path="/health-tips" element={<SimplePage type="health-tips" />} />
       <Route path="/privacy" element={<SimplePage type="privacy" />} />
       <Route path="/terms" element={<SimplePage type="terms" />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
+      <Route path="/doctor" element={<ProtectedRoute roles={['doctor']}><DoctorDashboard /></ProtectedRoute>} />
     </Routes>
   );
 }
