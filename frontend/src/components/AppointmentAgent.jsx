@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Bot, MessageCircle, Send, X } from 'lucide-react';
 import { api } from '../api';
 
@@ -9,6 +10,7 @@ const initialMessage = {
 };
 
 export default function AppointmentAgent() {
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState([initialMessage]);
   const [input, setInput] = useState('');
@@ -21,6 +23,21 @@ export default function AppointmentAgent() {
   useEffect(() => {
     messagesEnd.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, open]);
+
+  useEffect(() => {
+    if (pathname === '/appointment') setOpen(true);
+  }, [pathname]);
+
+  useEffect(() => {
+    const openAssistant = () => setOpen(true);
+    const closeAssistant = () => setOpen(false);
+    window.addEventListener('appointment-agent:open', openAssistant);
+    window.addEventListener('appointment-agent:close', closeAssistant);
+    return () => {
+      window.removeEventListener('appointment-agent:open', openAssistant);
+      window.removeEventListener('appointment-agent:close', closeAssistant);
+    };
+  }, []);
 
   const addMessage = (role, text, options = []) => {
     setMessages((current) => [...current, { role, text, options }]);

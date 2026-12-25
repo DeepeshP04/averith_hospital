@@ -13,4 +13,5 @@
 }
 @media(max-width:540px){
   .agent-launcher{right:12px;bottom:64px}.agent-launcher span{display:none}.agent-launcher{width:48px;padding:0;justify-content:center}.agent-panel{right:8px;bottom:8px;width:calc(100vw - 16px);height:min(620px,calc(100vh - 16px))}
+  .booking-methods{grid-template-columns:1fr}.booking-method{min-height:96px}.agent-choice-card{align-items:flex-start;flex-direction:column}.agent-choice-card .btn{width:100%}
 }
