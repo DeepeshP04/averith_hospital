@@ -11,3 +11,6 @@
   .stats-grid-dashboard{grid-template-columns:1fr 1fr}.panel-heading{align-items:flex-start;gap:12px}.table-tools{flex-direction:column}.table-tools input,.table-tools select{width:100%}
   .doctor-placeholder,.profile-placeholder{height:300px}
 }
+@media(max-width:540px){
+  .agent-launcher{right:12px;bottom:64px}.agent-launcher span{display:none}.agent-launcher{width:48px;padding:0;justify-content:center}.agent-panel{right:8px;bottom:8px;width:calc(100vw - 16px);height:min(620px,calc(100vh - 16px))}
+}

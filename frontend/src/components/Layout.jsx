@@ -4,6 +4,7 @@ import { Activity, Ambulance, ArrowRight, Award, Baby, Bone, Building2, Calendar
 import Header from './Header';
 import Footer from './Footer';
 import BackToTop from './BackToTop';
+import AppointmentAgent from './AppointmentAgent';
 
 function ScrollManager() {
   const { pathname, hash } = useLocation();
@@ -23,6 +24,7 @@ function Layout({ children }) {
       <main>{children}</main>
       <Footer />
       <BackToTop />
+      <AppointmentAgent />
     </>
   );
 }
